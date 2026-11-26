@@ -1,7 +1,7 @@
 """Fold-a-table trick art: thin wrapper over :mod:`fold_trick`.
 
-Backwards-compatible entry point: ``python examples/table_flat.py`` still writes
-``table_flat.svg``, and :mod:`fold_anim` keeps importing the same module-level
+Backwards-compatible entry point: ``python examples/table_flat.py`` writes
+``assets/table_flat.svg``, and :mod:`fold_anim` keeps importing the same module-level
 names.  The geometry and the exact-rational pipeline live in :mod:`fold_trick`,
 the Python mirror of ``examples/fold_trick.cpp``.
 """
@@ -52,11 +52,13 @@ def render(out: Path) -> None:
 
 
 def main() -> None:
-    """Render ``table_flat.svg`` at the repository root."""
+    """Render ``table_flat.svg`` into the repository's ``assets/`` directory."""
     verify()
     root = Path(__file__).resolve().parent.parent
-    render(root / "table_flat.svg")
-    print("wrote table_flat.svg")
+    out = root / "assets" / "table_flat.svg"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    render(out)
+    print(f"wrote {out}")
 
 
 if __name__ == "__main__":

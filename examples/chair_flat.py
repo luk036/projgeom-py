@@ -1,7 +1,7 @@
 """Fold-a-chair trick art: thin wrapper over :mod:`fold_trick`.
 
-Backwards-compatible entry point: ``python examples/chair_flat.py`` still writes
-``chair_flat.svg``, and :mod:`fold_anim` / :mod:`fold_phone` keep importing the
+Backwards-compatible entry point: ``python examples/chair_flat.py`` writes
+``assets/chair_flat.svg``, and :mod:`fold_anim` / :mod:`fold_phone` keep importing the
 same module-level names.  The geometry and the exact-rational pipeline live in
 :mod:`fold_trick`, the Python mirror of ``examples/fold_trick.cpp``.
 """
@@ -52,11 +52,13 @@ def render(out: Path) -> None:
 
 
 def main() -> None:
-    """Render ``chair_flat.svg`` at the repository root."""
+    """Render ``chair_flat.svg`` into the repository's ``assets/`` directory."""
     verify()
     root = Path(__file__).resolve().parent.parent
-    render(root / "chair_flat.svg")
-    print("wrote chair_flat.svg")
+    out = root / "assets" / "chair_flat.svg"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    render(out)
+    print(f"wrote {out}")
 
 
 if __name__ == "__main__":

@@ -1,9 +1,9 @@
 # TODO: Reference papers still to download
 
 References cited by `paper/projgeom.md` and `paper/fold-trick.md` (shared
-`paper/projgeom.bib`) that are **not** in `./refs/`.
-Already downloaded: `kettner2008classroom.pdf`, `shewchuk1997adaptive.pdf`,
-`wildberger2010universal.pdf`, `klein1893erlangen.txt`.
+`paper/projgeom.bib`). Third-party PDFs are not vendored in this repository;
+use the links below. The public-domain `refs/klein1893erlangen.txt` is kept
+because it is plain text.
 
 Each entry below has a **DOI link** (when one exists) or a **download link**
 (otherwise).

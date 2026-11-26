@@ -10,6 +10,8 @@ source =
     */site-packages/
 
 [report]
+# Keep the suite above the CI floor.
+fail_under = 95
 # Regexes for lines to exclude from consideration
 exclude_lines =
     # Have to re-enable the standard pragma

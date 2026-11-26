@@ -56,7 +56,11 @@ def project(p: Vec3) -> Pt2:
 
 
 def lerp3(a: Vec3, b: Vec3, t: float) -> Vec3:
-    return (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2]))
+    return (
+        a[0] + t * (b[0] - a[0]),
+        a[1] + t * (b[1] - a[1]),
+        a[2] + t * (b[2] - a[2]),
+    )
 
 
 def clip(poly: Sequence[Vec3], keep: float) -> List[Vec3]:
@@ -93,7 +97,11 @@ def edge_segments(a: Vec3, b: Vec3) -> List[Tuple[Vec3, Vec3]]:
 
 def rotate(p: Vec3, theta: float, cx: float, cy: float) -> Vec3:
     x, y = p[0] - cx, p[1] - cy
-    return (cx + x * math.cos(theta) - y * math.sin(theta), cy + x * math.sin(theta) + y * math.cos(theta), p[2])
+    return (
+        cx + x * math.cos(theta) - y * math.sin(theta),
+        cy + x * math.sin(theta) + y * math.cos(theta),
+        p[2],
+    )
 
 
 def fold(uv: Pt2, alpha: float) -> Vec3:
@@ -112,7 +120,11 @@ def dot(a: Vec3, b: Vec3) -> float:
 
 
 def cross(a: Vec3, b: Vec3) -> Vec3:
-    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+    return (
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    )
 
 
 def unit(a: Vec3) -> Vec3:
@@ -132,12 +144,26 @@ def screen(p: Vec3) -> Pt2:
 
 
 def main() -> None:
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "fold-phone.mp4"
+    out = (
+        Path(sys.argv[1])
+        if len(sys.argv) > 1
+        else HERE.parent / "assets" / "fold-phone.mp4"
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
     mode = sys.argv[2] if len(sys.argv) > 2 else "folded"
     alpha = 0.0 if mode == "flat" else math.pi / 2
 
-    chair_faces = [(color, [(float(p[0]), float(p[1]), float(p[2])) for p in poly]) for color, poly in cf.faces()]
-    chair_edges = [((float(a[0]), float(a[1]), float(a[2])), (float(b[0]), float(b[1]), float(b[2]))) for a, b in cf.edges()]
+    chair_faces = [
+        (color, [(float(p[0]), float(p[1]), float(p[2])) for p in poly])
+        for color, poly in cf.faces()
+    ]
+    chair_edges = [
+        (
+            (float(a[0]), float(a[1]), float(a[2])),
+            (float(b[0]), float(b[1]), float(b[2])),
+        )
+        for a, b in cf.edges()
+    ]
     xs = [p[0] for _c, poly in chair_faces for p in poly]
     ys = [p[1] for _c, poly in chair_faces for p in poly]
     cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
@@ -153,7 +179,9 @@ def main() -> None:
                         us.append(u)
                         vs.append(v)
             for a, b in chair_edges:
-                for seg in edge_segments(rotate(a, theta, cx, cy), rotate(b, theta, cx, cy)):
+                for seg in edge_segments(
+                    rotate(a, theta, cx, cy), rotate(b, theta, cx, cy)
+                ):
                     for p in seg:
                         u, v = project(p)
                         us.append(u)
@@ -168,7 +196,12 @@ def main() -> None:
     b = 6.0
     floor_sheet = [(x0, -depth), (x1, -depth), (x1, 0.0), (x0, 0.0)]
     wall_sheet = [(x0, 0.0), (x1, 0.0), (x1, depth), (x0, depth)]
-    floor_body = [(x0 - b, -depth - b), (x1 + b, -depth - b), (x1 + b, 0.0), (x0 - b, 0.0)]
+    floor_body = [
+        (x0 - b, -depth - b),
+        (x1 + b, -depth - b),
+        (x1 + b, 0.0),
+        (x0 - b, 0.0),
+    ]
     wall_body = [(x0 - b, 0.0), (x1 + b, 0.0), (x1 + b, depth + b), (x0 - b, depth + b)]
 
     pts = [screen(fold(project(p), alpha)) for _c, poly in chair_faces for p in poly]
@@ -188,10 +221,26 @@ def main() -> None:
     total = SPIN_SECONDS
     n_frames = int(total * FPS)
     ffmpeg = [
-        "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
-        "-f", "image2pipe", "-framerate", str(FPS), "-i", "-",
-        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18",
-        "-movflags", "+faststart", str(out),
+        "ffmpeg",
+        "-y",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-f",
+        "image2pipe",
+        "-framerate",
+        str(FPS),
+        "-i",
+        "-",
+        "-c:v",
+        "libx264",
+        "-pix_fmt",
+        "yuv420p",
+        "-crf",
+        "18",
+        "-movflags",
+        "+faststart",
+        str(out),
     ]
     proc = subprocess.Popen(ffmpeg, stdin=subprocess.PIPE)
 
@@ -205,12 +254,49 @@ def main() -> None:
         ax.set_ylim(*ylim)
         ax.set_aspect("equal")
 
-        ax.add_patch(MPolygon([screen(fold(p, alpha)) for p in floor_body], closed=True, facecolor=BODY, edgecolor="none", zorder=1))
-        ax.add_patch(MPolygon([screen(fold(p, alpha)) for p in wall_body], closed=True, facecolor=BODY, edgecolor="none", zorder=1))
-        ax.add_patch(MPolygon([screen(fold(p, alpha)) for p in floor_sheet], closed=True, facecolor=SCREEN, edgecolor="#d7dde4", linewidth=1.0, zorder=2))
-        ax.add_patch(MPolygon([screen(fold(p, alpha)) for p in wall_sheet], closed=True, facecolor=SCREEN, edgecolor="#d7dde4", linewidth=1.0, zorder=2))
+        ax.add_patch(
+            MPolygon(
+                [screen(fold(p, alpha)) for p in floor_body],
+                closed=True,
+                facecolor=BODY,
+                edgecolor="none",
+                zorder=1,
+            )
+        )
+        ax.add_patch(
+            MPolygon(
+                [screen(fold(p, alpha)) for p in wall_body],
+                closed=True,
+                facecolor=BODY,
+                edgecolor="none",
+                zorder=1,
+            )
+        )
+        ax.add_patch(
+            MPolygon(
+                [screen(fold(p, alpha)) for p in floor_sheet],
+                closed=True,
+                facecolor=SCREEN,
+                edgecolor="#d7dde4",
+                linewidth=1.0,
+                zorder=2,
+            )
+        )
+        ax.add_patch(
+            MPolygon(
+                [screen(fold(p, alpha)) for p in wall_sheet],
+                closed=True,
+                facecolor=SCREEN,
+                edgecolor="#d7dde4",
+                linewidth=1.0,
+                zorder=2,
+            )
+        )
 
-        rotating = [(color, [rotate(p, theta, cx, cy) for p in poly]) for color, poly in chair_faces]
+        rotating = [
+            (color, [rotate(p, theta, cx, cy) for p in poly])
+            for color, poly in chair_faces
+        ]
         pieces = []
         for color, poly in rotating:
             for piece in face_pieces(poly):
@@ -218,11 +304,30 @@ def main() -> None:
         order = sorted(range(len(pieces)), key=lambda k: -_depth(pieces[k][1]))
         for k in order:
             color, piece = pieces[k]
-            ax.add_patch(MPolygon([screen(fold(project(p), alpha)) for p in piece], closed=True, facecolor=color, edgecolor="none", zorder=3))
+            ax.add_patch(
+                MPolygon(
+                    [screen(fold(project(p), alpha)) for p in piece],
+                    closed=True,
+                    facecolor=color,
+                    edgecolor="none",
+                    zorder=3,
+                )
+            )
         for a, b in chair_edges:
-            for seg in edge_segments(rotate(a, theta, cx, cy), rotate(b, theta, cx, cy)):
-                pa, pb = screen(fold(project(seg[0]), alpha)), screen(fold(project(seg[1]), alpha))
-                ax.plot([pa[0], pb[0]], [pa[1], pb[1]], color=INK, linewidth=1.1, solid_capstyle="round", zorder=4)
+            for seg in edge_segments(
+                rotate(a, theta, cx, cy), rotate(b, theta, cx, cy)
+            ):
+                pa, pb = screen(fold(project(seg[0]), alpha)), screen(
+                    fold(project(seg[1]), alpha)
+                )
+                ax.plot(
+                    [pa[0], pb[0]],
+                    [pa[1], pb[1]],
+                    color=INK,
+                    linewidth=1.1,
+                    solid_capstyle="round",
+                    zorder=4,
+                )
 
         fig.canvas.draw()
         assert proc.stdin is not None

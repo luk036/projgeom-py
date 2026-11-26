@@ -25,6 +25,8 @@ class PerspPoint(PgObject["PerspLine"]):
           \\ /
     """
 
+    _geometry_name = "Perspective"
+
     def dual_type(self) -> type:
         """Returns the type of the dual object (PerspLine for PerspPoint).
 
@@ -119,6 +121,8 @@ class PerspLine(PgObject[PerspPoint]):
          \\   /
           \\ /
     """
+
+    _geometry_name = "Perspective"
 
     def dual_type(self) -> type:
         """Returns the type of the dual object (PerspPoint for PerspLine).

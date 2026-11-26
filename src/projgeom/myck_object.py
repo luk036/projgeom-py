@@ -23,6 +23,8 @@ class MyCKPoint(PgObject["MyCKLine"]):
           \\ /
     """
 
+    _geometry_name = "CustomCK"
+
     def dual_type(self) -> type:
         """Returns the type of the dual object (MyCKLine for MyCKPoint).
 
@@ -85,6 +87,8 @@ class MyCKLine(PgObject[MyCKPoint]):
          \\ _ /
           \\ /
     """
+
+    _geometry_name = "CustomCK"
 
     def dual_type(self) -> type:
         """Returns the type of the dual object (MyCKPoint for MyCKLine).

@@ -43,7 +43,12 @@ Face = Tuple[str, List[Vec3]]
 Edge = Tuple[Vec3, Vec3]
 Piece = Tuple[List[Vec3], List[Pt2]]
 
-UNIT_SQUARE = [PgPoint([0, 0, 1]), PgPoint([1, 0, 1]), PgPoint([1, 1, 1]), PgPoint([0, 1, 1])]
+UNIT_SQUARE = [
+    PgPoint([0, 0, 1]),
+    PgPoint([1, 0, 1]),
+    PgPoint([1, 1, 1]),
+    PgPoint([0, 1, 1]),
+]
 
 
 @dataclass
@@ -105,7 +110,11 @@ def from_pg(point: PgPoint) -> Pt2:
 
 def lerp3(a: Vec3, b: Vec3, t: Fraction) -> Vec3:
     """Linear interpolation between two 3-D points."""
-    return (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2]))
+    return (
+        a[0] + t * (b[0] - a[0]),
+        a[1] + t * (b[1] - a[1]),
+        a[2] + t * (b[2] - a[2]),
+    )
 
 
 def clip_half(scene: Scene, poly: Sequence[Vec3], keep: Fraction) -> List[Vec3]:
@@ -123,11 +132,18 @@ def clip_half(scene: Scene, poly: Sequence[Vec3], keep: Fraction) -> List[Vec3]:
 
 def face_pieces(scene: Scene, corners: Sequence[Vec3]) -> List[Piece]:
     """Return each piece of a face with its sheet polygon, splitting at the crease."""
-    if all(sigma(scene, p) <= 0 for p in corners) or all(sigma(scene, p) >= 0 for p in corners):
+    if all(sigma(scene, p) <= 0 for p in corners) or all(
+        sigma(scene, p) >= 0 for p in corners
+    ):
         dst = [to_pg(project(scene, p)) for p in corners]
         try:
             transform = projective_transform(UNIT_SQUARE, dst)
-            return [(list(corners), [from_pg(transform.apply_point(q)) for q in UNIT_SQUARE])]
+            return [
+                (
+                    list(corners),
+                    [from_pg(transform.apply_point(q)) for q in UNIT_SQUARE],
+                )
+            ]
         except Exception:
             return [(list(corners), [project(scene, p) for p in corners])]
     pieces: List[Piece] = []
@@ -156,7 +172,11 @@ def depth2(scene: Scene, centroid: Vec3) -> Fraction:
 def centroid(poly: Sequence[Vec3]) -> Vec3:
     """Mean of the vertices of a polygon."""
     n = Fraction(len(poly))
-    return (sum(p[0] for p in poly) / n, sum(p[1] for p in poly) / n, sum(p[2] for p in poly) / n)
+    return (
+        sum(p[0] for p in poly) / n,
+        sum(p[1] for p in poly) / n,
+        sum(p[2] for p in poly) / n,
+    )
 
 
 def make_fit(points: Sequence[Pt2]) -> Fit:
@@ -187,10 +207,16 @@ def verify(scene: Scene) -> None:
             px, py, pz = corner
             u, v = project(scene, corner)
             fx, fy, fz = (u, Fraction(0), v) if v >= 0 else (u, -v, Fraction(0))
-            pxz, fxz = PgPoint.from_fractions([px, pz, Fraction(1)]), PgPoint.from_fractions([fx, fz, Fraction(1)])
-            pyz, fyz = PgPoint.from_fractions([py, pz, Fraction(1)]), PgPoint.from_fractions([fy, fz, Fraction(1)])
+            pxz, fxz = PgPoint.from_fractions(
+                [px, pz, Fraction(1)]
+            ), PgPoint.from_fractions([fx, fz, Fraction(1)])
+            pyz, fyz = PgPoint.from_fractions(
+                [py, pz, Fraction(1)]
+            ), PgPoint.from_fractions([fy, fz, Fraction(1)])
             if not pxz.incident(vxz.meet(fxz)) or not pyz.incident(vyz.meet(fyz)):
-                raise AssertionError(f"point {corner} is not on the ray through {fx, fy, fz}")
+                raise AssertionError(
+                    f"point {corner} is not on the ray through {fx, fy, fz}"
+                )
 
 
 def render(scene: Scene) -> str:
@@ -199,9 +225,15 @@ def render(scene: Scene) -> str:
     for color, poly in scene.faces:
         for poly3d, poly2d in face_pieces(scene, poly):
             pieces.append((centroid(poly3d), color, poly2d))
-    order = sorted(range(len(pieces)), key=lambda i: depth2(scene, pieces[i][0]), reverse=True)
+    order = sorted(
+        range(len(pieces)), key=lambda i: depth2(scene, pieces[i][0]), reverse=True
+    )
 
-    edge_list = [(project(scene, seg[0]), project(scene, seg[1])) for a, b in scene.edges for seg in edge_segments(scene, a, b)]
+    edge_list = [
+        (project(scene, seg[0]), project(scene, seg[1]))
+        for a, b in scene.edges
+        for seg in edge_segments(scene, a, b)
+    ]
     all_pts = [pt for _, _, poly in pieces for pt in poly]
     for pa, pb in edge_list:
         all_pts.append(pa)
@@ -219,11 +251,17 @@ def render(scene: Scene) -> str:
         doc.append(f'<polygon points="{pts}" fill="{color}" stroke="none"/>')
     for pa, pb in edge_list:
         a, b = to_px(pa, fit), to_px(pb, fit)
-        doc.append(f'<line x1="{a[0]}" y1="{a[1]}" x2="{b[0]}" y2="{b[1]}" stroke="{INK}" stroke-width="2"/>')
+        doc.append(
+            f'<line x1="{a[0]}" y1="{a[1]}" x2="{b[0]}" y2="{b[1]}" stroke="{INK}" stroke-width="2"/>'
+        )
     crease_lo = to_px((min(pt[0] for pt in all_pts) - Fraction(14), Fraction(0)), fit)
     crease_hi = to_px((max(pt[0] for pt in all_pts) + Fraction(14), Fraction(0)), fit)
-    doc.append(f'<line x1="{crease_lo[0]}" y1="{crease_lo[1]}" x2="{crease_hi[0]}" y2="{crease_hi[1]}" stroke="{CREASE}" stroke-width="2" stroke-dasharray="12 8"/>')
-    doc.append(f'<text x="{crease_hi[0]}" y="{crease_hi[1] - 8}" font-size="20" fill="{CREASE}" text-anchor="end">fold here (crease)</text>')
+    doc.append(
+        f'<line x1="{crease_lo[0]}" y1="{crease_lo[1]}" x2="{crease_hi[0]}" y2="{crease_hi[1]}" stroke="{CREASE}" stroke-width="2" stroke-dasharray="12 8"/>'
+    )
+    doc.append(
+        f'<text x="{crease_hi[0]}" y="{crease_hi[1] - 8}" font-size="20" fill="{CREASE}" text-anchor="end">fold here (crease)</text>'
+    )
     doc.append("</svg>")
     doc.append("")
     return "\n".join(doc)
@@ -232,10 +270,27 @@ def render(scene: Scene) -> str:
 def make_chair() -> Scene:
     """Build the chair scene (corner coordinates, viewer ``V``)."""
     x0, x1 = Fraction(-30), Fraction(30)
-    z, t, y0, y1, top, gb, st, lg = Fraction(55), Fraction(10), Fraction(64), Fraction(104), Fraction(103), Fraction(83), Fraction(5), Fraction(3)
+    z, t, y0, y1, top, gb, st, lg = (
+        Fraction(55),
+        Fraction(10),
+        Fraction(64),
+        Fraction(104),
+        Fraction(103),
+        Fraction(83),
+        Fraction(5),
+        Fraction(3),
+    )
     z0 = Fraction(0)
     faces: List[Face] = [
-        ("#3aa93a", [(x0 + st, y0, gb), (x1 - st, y0, gb), (x1 - st, y0, top - st), (x0 + st, y0, top - st)]),
+        (
+            "#3aa93a",
+            [
+                (x0 + st, y0, gb),
+                (x1 - st, y0, gb),
+                (x1 - st, y0, top - st),
+                (x0 + st, y0, top - st),
+            ],
+        ),
         ("#e2701f", [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)]),
         ("#b4d9ea", [(x0, y1, z - t), (x1, y1, z - t), (x1, y1, z), (x0, y1, z)]),
         ("#1f6fd0", [(x0, y0, z - t), (x0, y1, z - t), (x0, y1, z), (x0, y0, z)]),
@@ -258,13 +313,27 @@ def make_chair() -> Scene:
         for ly in (y0 + lg / 2, y1 - lg / 2):
             edges.append(((lx, ly, z - t), (lx, ly, z0)))
             edges.append(((lx - lg / 2, ly, z0), (lx + lg / 2, ly, z0)))
-    return Scene(Fraction(-120), Fraction(280), Fraction(220), faces, edges, "Fold-a-chair trick art", "chair_flat.svg")
+    return Scene(
+        Fraction(-120),
+        Fraction(280),
+        Fraction(220),
+        faces,
+        edges,
+        "Fold-a-chair trick art",
+        "chair_flat.svg",
+    )
 
 
 def make_table() -> Scene:
     """Build the table scene."""
     x0, x1 = Fraction(-50), Fraction(50)
-    top, t, y0, y1, lg = Fraction(74), Fraction(8), Fraction(30), Fraction(90), Fraction(7)
+    top, t, y0, y1, lg = (
+        Fraction(74),
+        Fraction(8),
+        Fraction(30),
+        Fraction(90),
+        Fraction(7),
+    )
     z0 = Fraction(0)
     zt, zb = top, top - t
     faces: List[Face] = [
@@ -286,7 +355,15 @@ def make_table() -> Scene:
         for ly in (y0 + lg / 2, y1 - lg / 2):
             edges.append(((lx, ly, zb), (lx, ly, z0)))
             edges.append(((lx - lg / 2, ly, z0), (lx + lg / 2, ly, z0)))
-    return Scene(Fraction(-130), Fraction(280), Fraction(230), faces, edges, "Fold-a-table trick art", "table_flat.svg")
+    return Scene(
+        Fraction(-130),
+        Fraction(280),
+        Fraction(230),
+        faces,
+        edges,
+        "Fold-a-table trick art",
+        "table_flat.svg",
+    )
 
 
 def make_house() -> Scene:
@@ -304,8 +381,24 @@ def make_house() -> Scene:
         ("#cec4ab", [(x0, yb, z0), (x0, yf, z0), (x0, yf, wz), (x0, yb, wz)]),
         ("#cec4ab", [(x0, yb, wz), (x0, yf, wz), (x0, mid, rz)]),
         ("#b5523a", [(x0, yf, wz), (x1, yf, wz), (x1, mid, rz), (x0, mid, rz)]),
-        ("#7a4a2b", [(-dw, yf + eps, z0), (dw, yf + eps, z0), (dw, yf + eps, dh), (-dw, yf + eps, dh)]),
-        ("#8fd0e8", [(wx0, yf + eps, wz0), (wx1, yf + eps, wz0), (wx1, yf + eps, wz1), (wx0, yf + eps, wz1)]),
+        (
+            "#7a4a2b",
+            [
+                (-dw, yf + eps, z0),
+                (dw, yf + eps, z0),
+                (dw, yf + eps, dh),
+                (-dw, yf + eps, dh),
+            ],
+        ),
+        (
+            "#8fd0e8",
+            [
+                (wx0, yf + eps, wz0),
+                (wx1, yf + eps, wz0),
+                (wx1, yf + eps, wz1),
+                (wx0, yf + eps, wz1),
+            ],
+        ),
     ]
     edges: List[Edge] = [
         ((x0, yb, z0), (x1, yb, z0)),
@@ -330,12 +423,24 @@ def make_house() -> Scene:
         ((wx0, yf, wz0), (wx0, yf, wz1)),
         ((wx1, yf, wz0), (wx1, yf, wz1)),
     ]
-    return Scene(Fraction(-150), Fraction(280), Fraction(240), faces, edges, "Fold-a-house trick art", "house_flat.svg")
+    return Scene(
+        Fraction(-150),
+        Fraction(280),
+        Fraction(240),
+        faces,
+        edges,
+        "Fold-a-house trick art",
+        "house_flat.svg",
+    )
 
 
 def main() -> None:
-    """Render all three sheets into ``argv[1]`` (default: the repository root)."""
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
+    """Render all three sheets into ``argv[1]`` (default: ``assets/``)."""
+    out = (
+        Path(sys.argv[1])
+        if len(sys.argv) > 1
+        else Path(__file__).resolve().parent.parent / "assets"
+    )
     out.mkdir(parents=True, exist_ok=True)
     for scene in (make_chair(), make_table(), make_house()):
         verify(scene)

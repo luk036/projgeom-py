@@ -32,6 +32,8 @@ class EuclidPoint(PgObject["EuclidLine"]):
         (0,0)
     """
 
+    _geometry_name = "Euclidean"
+
     def dual_type(self) -> type:
         """Returns the type of the dual object (EuclidLine for EuclidPoint).
 
@@ -121,6 +123,8 @@ class EuclidLine(PgObject[EuclidPoint]):
         /
        /
     """
+
+    _geometry_name = "Euclidean"
 
     def dual_type(self) -> type:
         """Returns the type of the dual object (EuclidPoint for EuclidLine).

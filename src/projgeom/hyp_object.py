@@ -22,6 +22,8 @@ class HyperbolicPoint(PgObject["HyperbolicLine"]):
         /  |  \\
     """
 
+    _geometry_name = "Hyperbolic"
+
     def dual_type(self) -> type:
         """Returns the type of the dual object (HyperbolicLine for HyperbolicPoint).
 
@@ -87,6 +89,8 @@ class HyperbolicLine(PgObject[HyperbolicPoint]):
          / | \\
         /  |  \\
     """
+
+    _geometry_name = "Hyperbolic"
 
     def dual_type(self) -> type:
         """Returns the type of the dual object (HyperbolicPoint for HyperbolicLine).

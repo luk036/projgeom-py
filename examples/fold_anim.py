@@ -50,7 +50,11 @@ def dot(a: Vec3, b: Vec3) -> float:
 
 
 def cross(a: Vec3, b: Vec3) -> Vec3:
-    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+    return (
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    )
 
 
 def unit(a: Vec3) -> Vec3:
@@ -127,7 +131,12 @@ def frame_points(obj: object, cam: Camera, alpha: float) -> List[Pt2]:
 
 def main() -> None:
     name = sys.argv[1] if len(sys.argv) > 1 else "chair"
-    out = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE.parent / f"fold_trick_{name}.mp4"
+    out = (
+        Path(sys.argv[2])
+        if len(sys.argv) > 2
+        else HERE.parent / "assets" / f"fold_trick_{name}.mp4"
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
     obj = OBJECTS[name]
 
     eye = (float(obj.VX), float(obj.VY), float(obj.VZ))
@@ -153,10 +162,26 @@ def main() -> None:
     total = FOLD_SECONDS + HOLD_SECONDS + UNFOLD_SECONDS
     n_frames = int(total * FPS)
     ffmpeg = [
-        "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
-        "-f", "image2pipe", "-framerate", str(FPS), "-i", "-",
-        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18",
-        "-movflags", "+faststart", str(out),
+        "ffmpeg",
+        "-y",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-f",
+        "image2pipe",
+        "-framerate",
+        str(FPS),
+        "-i",
+        "-",
+        "-c:v",
+        "libx264",
+        "-pix_fmt",
+        "yuv420p",
+        "-crf",
+        "18",
+        "-movflags",
+        "+faststart",
+        str(out),
     ]
     proc = subprocess.Popen(ffmpeg, stdin=subprocess.PIPE)
 
@@ -174,10 +199,23 @@ def main() -> None:
         )
         for k in order:
             color, poly = pieces[k]
-            ax.add_patch(MPolygon([cam.project(fold(p, alpha)) for p in poly], closed=True, facecolor=color, edgecolor="none"))
+            ax.add_patch(
+                MPolygon(
+                    [cam.project(fold(p, alpha)) for p in poly],
+                    closed=True,
+                    facecolor=color,
+                    edgecolor="none",
+                )
+            )
         for a, b in edges:
             pa, pb = cam.project(fold(a, alpha)), cam.project(fold(b, alpha))
-            ax.plot([pa[0], pb[0]], [pa[1], pb[1]], color="#111111", linewidth=1.2, solid_capstyle="round")
+            ax.plot(
+                [pa[0], pb[0]],
+                [pa[1], pb[1]],
+                color="#111111",
+                linewidth=1.2,
+                solid_capstyle="round",
+            )
 
         fig.canvas.draw()
         assert proc.stdin is not None

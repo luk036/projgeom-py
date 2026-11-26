@@ -2,6 +2,26 @@
 Changelog
 =========
 
+Unreleased
+==========
+
+Maintenance
+-----------
+
+- **Packaging**: declared ``python_requires >= 3.11``, removed the unused
+  ``typing_extensions``/``importlib-metadata`` dependencies, expanded PyPI
+  classifiers and project URLs, and moved the long description to
+  ``README.md``.
+- **Type checking**: implemented ``Geometry.geometry_name()`` in every geometry
+  model; ``mypy src/`` is now clean.
+- **Repository hygiene**: removed stray ``.tpy`` port artifacts and scratch
+  scripts, stopped vendoring third-party reference PDFs, and moved generated
+  print/movie assets under ``assets/``.
+- **CI**: consolidated the three overlapping test workflows and added lint,
+  type-check, doctest, and coverage jobs (95% floor).
+- **Documentation**: replaced PyScaffold boilerplate in the README and Sphinx
+  index, and added the previously missing modules to the API reference.
+
 Version 0.3 (2026-11-20)
 ========================
 

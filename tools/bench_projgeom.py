@@ -1,7 +1,7 @@
 """
 Benchmarks for projective geometry operations.
 
-Run with: pytest tests/bench_projgeom.py --benchmark-only --benchmark-sort=name
+Run with: pytest tools/bench_projgeom.py --benchmark-only --benchmark-sort=name
 """
 
 

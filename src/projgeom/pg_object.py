@@ -249,6 +249,7 @@ class PgObject(ProjectivePlane[Dual, int]):
     """
 
     coord: List[int]
+    _geometry_name: str = "Projective"
 
     # impl PgObject:
 
@@ -301,6 +302,20 @@ class PgObject(ProjectivePlane[Dual, int]):
         if not isinstance(other, PgObject):
             return False
         return cross(self.coord, other.coord) == [0, 0, 0]
+
+    def geometry_name(self) -> str:
+        """Return the name of the geometry type.
+
+        Every concrete geometry model overrides ``_geometry_name`` so that the
+        abstract :class:`~projgeom.geometry.Geometry` interface is satisfied.
+
+        :return: The geometry name, e.g. ``"Projective"`` or ``"Euclidean"``.
+
+        Examples:
+            >>> PgObject([3, 4, 5]).geometry_name()
+            'Projective'
+        """
+        return self._geometry_name
 
     def dual_type(self) -> Type[Dual]:
         """Returns the type of the dual object.

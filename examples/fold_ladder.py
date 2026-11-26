@@ -59,13 +59,15 @@ def clean(x: Fraction, y: Fraction) -> Pt:
 
 
 def rail_y(base: Fraction, x: Fraction) -> Fraction:
-    return base + (APEX_HEIGHT - SHADOW_LOW) * (HALF_WIDTH - abs(x - CREASE_X)) / HALF_WIDTH
+    return (
+        base
+        + (APEX_HEIGHT - SHADOW_LOW) * (HALF_WIDTH - abs(x - CREASE_X)) / HALF_WIDTH
+    )
 
 
 def columns() -> List[Fraction]:
     return [
-        CREASE_X + Fraction(k, RUNGS) * HALF_WIDTH
-        for k in range(-RUNGS, RUNGS + 1)
+        CREASE_X + Fraction(k, RUNGS) * HALF_WIDTH for k in range(-RUNGS, RUNGS + 1)
     ]
 
 
@@ -96,11 +98,25 @@ def flat_spans() -> List[Tuple[Pt, Pt, str]]:
             )
 
     for x in cols:
-        spans.append((clean(x, rail_y(SHADOW_LOW, x)), clean(x, rail_y(SHADOW_HIGH, x)), INK))
+        spans.append(
+            (clean(x, rail_y(SHADOW_LOW, x)), clean(x, rail_y(SHADOW_HIGH, x)), INK)
+        )
         spans.append((clean(x, SHADOW_LOW), clean(x, SHADOW_HIGH), LIGHT))
 
-    spans.append((clean(CREASE_X - HALF_WIDTH, SHADOW_LOW), clean(CREASE_X + HALF_WIDTH, SHADOW_LOW), LIGHT))
-    spans.append((clean(CREASE_X - HALF_WIDTH, SHADOW_HIGH), clean(CREASE_X + HALF_WIDTH, SHADOW_HIGH), LIGHT))
+    spans.append(
+        (
+            clean(CREASE_X - HALF_WIDTH, SHADOW_LOW),
+            clean(CREASE_X + HALF_WIDTH, SHADOW_LOW),
+            LIGHT,
+        )
+    )
+    spans.append(
+        (
+            clean(CREASE_X - HALF_WIDTH, SHADOW_HIGH),
+            clean(CREASE_X + HALF_WIDTH, SHADOW_HIGH),
+            LIGHT,
+        )
+    )
 
     spans.append(
         (
@@ -114,12 +130,13 @@ def flat_spans() -> List[Tuple[Pt, Pt, str]]:
 
 def view_spans() -> List[Tuple[Pt, Pt, str]]:
     return [
-        (view_xy(fold3(a)), view_xy(fold3(b)), color)
-        for a, b, color in flat_spans()
+        (view_xy(fold3(a)), view_xy(fold3(b)), color) for a, b, color in flat_spans()
     ]
 
 
-def render(spans: List[Tuple[Pt, Pt, str]], spans_for_fit: List[Tuple[Pt, Pt, str]]) -> str:
+def render(
+    spans: List[Tuple[Pt, Pt, str]], spans_for_fit: List[Tuple[Pt, Pt, str]]
+) -> str:
     pts = [p for a, b, _ in spans_for_fit for p in (a, b)]
     xs = [p[0] for p in pts]
     ys = [p[1] for p in pts]

@@ -20,6 +20,8 @@ class EllipticPoint(PgObject["EllipticLine"]):
           \\ /
     """
 
+    _geometry_name = "Elliptic"
+
     def dual_type(self) -> type:
         """Returns the type of the dual object (EllipticLine for EllipticPoint).
 
@@ -85,6 +87,8 @@ class EllipticLine(PgObject[EllipticPoint]):
          \\   /
           \\ /
     """
+
+    _geometry_name = "Elliptic"
 
     def dual_type(self) -> type:
         """Returns the type of the dual object (EllipticPoint for EllipticLine).

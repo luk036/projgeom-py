@@ -95,9 +95,9 @@ tox -e linkcheck              # Check for broken links
 - Docstring `>>>` examples are verified via `--doctest-modules`
 
 ### Python Version
-- CI targets Python 3.11 (python-app) and 3.11/3.13 (ci.yml, multi-platforms)
-- mypy configured for Python 3.12
-- `python_requires` >= 3.11 (importlib-metadata only for <3.11)
+- CI targets Python 3.11 and 3.13 on Ubuntu, macOS, and Windows (ci.yml)
+- mypy configured for Python 3.12 and enforced in CI (`mypy src/`)
+- `python_requires` >= 3.11, no runtime dependencies
 
 ### Pre-commit Hooks (Active)
 - trailing-whitespace

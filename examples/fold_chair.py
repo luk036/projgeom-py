@@ -138,8 +138,12 @@ def render(spans: List[Span], out: Path) -> None:
         (SHEET_W - 2 * margin) / max(max_x - min_x, Fraction(1)),
         (SHEET_H - 2 * margin) / max(max_y - min_y, Fraction(1)),
     )
-    off_x = margin + (SHEET_W - 2 * margin - (max_x - min_x) * scale) / 2 - min_x * scale
-    off_y = margin + (SHEET_H - 2 * margin - (max_y - min_y) * scale) / 2 - min_y * scale
+    off_x = (
+        margin + (SHEET_W - 2 * margin - (max_x - min_x) * scale) / 2 - min_x * scale
+    )
+    off_y = (
+        margin + (SHEET_H - 2 * margin - (max_y - min_y) * scale) / 2 - min_y * scale
+    )
 
     def px(point: Pt) -> Tuple[int, int]:
         mx = point[0] * scale + off_x
@@ -159,7 +163,9 @@ def render(spans: List[Span], out: Path) -> None:
             f'<line x1="{pa[0]}" y1="{pa[1]}" x2="{pb[0]}" y2="{pb[1]}" '
             f'stroke="{color}" stroke-width="{width}"/>'
         )
-    (out / "fold_chair.svg").write_text("\n".join(doc + ["</svg>", ""]), encoding="utf-8")
+    (out / "fold_chair.svg").write_text(
+        "\n".join(doc + ["</svg>", ""]), encoding="utf-8"
+    )
     print("wrote fold_chair.svg")
 
 

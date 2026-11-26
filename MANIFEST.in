@@ -1,0 +1,11 @@
+# Files that should never end up in the source distribution.
+global-exclude *.tpy *.pyc *.pyo
+prune assets
+prune paper
+prune refs
+prune tools
+exclude AGENTS.md
+exclude GEMINI.md
+exclude SESSION_REPORT.md
+exclude report.md
+exclude todo-download.md

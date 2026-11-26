@@ -1,8 +1,11 @@
-name: lds-py
+name: projgeom-py
 channels:
   - conda-forge
 dependencies:
+  - python>=3.11
   - pytest
   - pytest-cov
   - pytest-benchmark
   - hypothesis
+  - mypy
+  - pre-commit
